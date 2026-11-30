@@ -14,7 +14,7 @@ const ALUR_STEPS = [
   {
     step: '01',
     title: 'Bentuk Tim Lintas Prodi',
-    desc: 'Tentukan 1 ketua pengusul dan minimal 3 anggota tim (maksimal 5 anggota) dari 24 program studi di lingkungan UTY.',
+    desc: 'Tentukan 1 ketua pengusul dan minimal 2 anggota tim (maksimal 4 anggota, total 3–5 mahasiswa) dari 24 program studi di lingkungan UTY.',
   },
   {
     step: '02',
@@ -35,19 +35,14 @@ const KETENTUAN_LIST = [
     detail: '1 mahasiswa aktif pengusul utama. Melampirkan nama lengkap, NPM (minimal 8 digit), program studi, dan nomor WhatsApp aktif.',
   },
   {
-    label: 'Anggota Wajib (1–3)',
+    label: 'Anggota Tim (2–4)',
     tag: 'Wajib',
-    detail: 'Setiap tim wajib memiliki minimal 3 anggota pendamping beserta data nama lengkap, NPM, dan program studi masing-masing.',
-  },
-  {
-    label: 'Anggota Opsional (4–5)',
-    tag: 'Opsional',
-    detail: 'Tim dapat menambahkan hingga 2 anggota tambahan (total maksimal 6 mahasiswa termasuk ketua) sesuai kebutuhan lintas disiplin.',
+    detail: 'Setiap tim wajib memiliki minimal 2 anggota pendamping dan maksimal 4 anggota (total 3–5 mahasiswa termasuk ketua) beserta data nama lengkap, NPM, dan program studi masing-masing.',
   },
   {
     label: 'Dosen Pendamping',
     tag: 'Wajib',
-    detail: 'Setiap tim wajib memilih 1 dosen pendamping dari 31 dosen pembimbing Liga PKM UTY yang terdaftar pada sistem.',
+    detail: 'Setiap tim wajib memilih 1 dosen pendamping dari 31 dosen pembimbing Liga PKM UTY yang terdaftar pada sistem. Jika tidak ada dalam daftar, dapat menuliskan rencana dosen yang akan mendampingi.',
   },
 ];
 
@@ -101,6 +96,51 @@ const BIDANG_PKM = [
     name: 'Gagasan Futuristik Tertulis',
     code: 'PKM-GFT',
     focus: 'Konsep jangka panjang berskala visioner untuk menjawab tantangan masa depan bangsa.',
+  },
+];
+
+const ROADMAP_ITEMS = [
+  {
+    phase: '01',
+    date: '04 Desember – 18 Desember',
+    title: 'Pendaftaran & Upload Ide',
+    desc: 'Pendaftaran tim dan pengunggahan gagasan awal melalui Website Liga PKM.',
+  },
+  {
+    phase: '02',
+    date: '18–22 Desember',
+    title: 'Review Ide',
+    desc: 'Proses seleksi dan peninjauan gagasan tim oleh tim reviewer internal UTY.',
+  },
+  {
+    phase: '03',
+    date: '23 Desember',
+    title: 'Pengumuman Lolos Ide PKM',
+    desc: 'Publikasi daftar tim yang lolos tahap gagasan awal menuju pembinaan.',
+  },
+  {
+    phase: '04',
+    date: '26 Desember',
+    title: 'Kick Off Pembagian Kelas dan Mentor',
+    desc: 'Pengarahan awal, pembagian kelas pendampingan, dan penetapan mentor tim.',
+  },
+  {
+    phase: '05',
+    date: '27 Desember – 15 Februari',
+    title: 'Penyusunan & Upload Proposal',
+    desc: 'Penyusunan proposal lengkap bersama dosen pendamping dan unggah melalui Website SIMPKMuty.',
+  },
+  {
+    phase: '06',
+    date: '15–20 Februari',
+    title: 'Review Proposal',
+    desc: 'Evaluasi substansi dan kelayakan administrasi proposal yang telah diunggah.',
+  },
+  {
+    phase: '07',
+    date: '21 Februari',
+    title: 'Pengumuman Kontingen Lolos PKM Internal',
+    desc: 'Penetapan kontingen resmi UTY yang lolos seleksi Liga PKM Internal.',
   },
 ];
 
@@ -217,9 +257,9 @@ export default function LandingPage() {
 
                 <div className="flex items-baseline gap-2">
                   <span className="font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums drop-shadow-sm">
-                    4–
-                    <span data-gsap="count" data-target="6">
-                      6
+                    3–
+                    <span data-gsap="count" data-target="5">
+                      5
                     </span>
                   </span>
                   <span className="text-xs sm:text-sm text-sky-100/95 drop-shadow-sm">
@@ -359,6 +399,63 @@ export default function LandingPage() {
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {b.focus}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 04: Roadmap Kegiatan */}
+        <section id="timeline" className="scroll-mt-16 border-b border-border">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-20">
+            <div data-gsap="section-heading" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+              <div>
+                <p className="font-mono text-xs font-medium uppercase tracking-wider text-primary mb-2">
+                  04 / Roadmap Kegiatan
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  Linimasa Liga PKM UTY
+                </h2>
+              </div>
+              <p className="text-sm text-muted-foreground max-w-sm">
+                Catat setiap tanggal penting mulai dari pendaftaran ide hingga pengumuman kontingen lolos PKM internal.
+              </p>
+            </div>
+
+            <div className="relative space-y-4">
+              {/* Vertical timeline line on desktop/tablet */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute left-[228px] top-6 bottom-6 w-px bg-border"
+              />
+
+              {ROADMAP_ITEMS.map((item) => (
+                <div
+                  key={item.phase}
+                  className="grid grid-cols-1 md:grid-cols-[210px_28px_1fr] items-center gap-3 md:gap-4"
+                >
+                  {/* Date Pill */}
+                  <div className="flex items-center md:justify-end">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-4 py-2 text-xs sm:text-sm font-semibold shadow-xs">
+                      <span className="font-mono text-[11px] opacity-80">{item.phase}</span>
+                      <span>{item.date}</span>
+                    </span>
+                  </div>
+
+                  {/* Center Node */}
+                  <div className="hidden md:flex items-center justify-center relative z-10">
+                    <span className="h-3.5 w-3.5 rounded-full bg-background border-[3px] border-primary ring-4 ring-background" />
+                  </div>
+
+                  {/* Activity Card */}
+                  <div className="rounded-xl border border-border bg-card p-4 sm:p-5 hover:border-primary/40 transition-colors shadow-xs">
+                    <h3 className="text-sm sm:text-base font-semibold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+                      {item.desc}
                     </p>
                   </div>
                 </div>

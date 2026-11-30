@@ -16,9 +16,9 @@ export interface LigaPKMRegistrationPayload {
   namaAnggota2: string;
   npmAnggota2: string;
   prodiAnggota2: string;
-  namaAnggota3: string;
-  npmAnggota3: string;
-  prodiAnggota3: string;
+  namaAnggota3?: string;
+  npmAnggota3?: string;
+  prodiAnggota3?: string;
   namaAnggota4?: string;
   npmAnggota4?: string;
   prodiAnggota4?: string;

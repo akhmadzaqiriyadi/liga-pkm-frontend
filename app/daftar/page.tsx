@@ -164,7 +164,7 @@ export default function DaftarPage() {
 
   const handleRemoveExtraAnggota = () => {
     if (extraAnggota <= 0) return;
-    const removeIdx = 3 + extraAnggota - 1;
+    const removeIdx = 2 + extraAnggota - 1;
     setForm((prev) => {
       const updated = [...prev.anggota];
       updated[removeIdx] = { ...defaultAnggota };
@@ -220,15 +220,12 @@ export default function DaftarPage() {
       namaAnggota2: form.anggota[1].nama.trim(),
       npmAnggota2: form.anggota[1].npm.trim(),
       prodiAnggota2: form.anggota[1].prodi,
-      namaAnggota3: form.anggota[2].nama.trim(),
-      npmAnggota3: form.anggota[2].npm.trim(),
-      prodiAnggota3: form.anggota[2].prodi,
+      namaAnggota3: form.anggota[2].nama.trim() || undefined,
+      npmAnggota3: form.anggota[2].npm.trim() || undefined,
+      prodiAnggota3: form.anggota[2].prodi || undefined,
       namaAnggota4: form.anggota[3].nama.trim() || undefined,
       npmAnggota4: form.anggota[3].npm.trim() || undefined,
       prodiAnggota4: form.anggota[3].prodi || undefined,
-      namaAnggota5: form.anggota[4].nama.trim() || undefined,
-      npmAnggota5: form.anggota[4].npm.trim() || undefined,
-      prodiAnggota5: form.anggota[4].prodi || undefined,
       judulDiusulkan: form.judulDiusulkan.trim(),
       bidangPkm: form.bidangPkm,
       skemaSdgs: form.skemaSdgs,
@@ -259,7 +256,7 @@ export default function DaftarPage() {
     Boolean(form.prodiKetua) &&
     Boolean(form.noWhatsappKetua.trim());
 
-  const anggotaComplete = [0, 1, 2].every(
+  const anggotaComplete = [0, 1].every(
     (idx) =>
       Boolean(form.anggota[idx].nama.trim()) &&
       Boolean(form.anggota[idx].npm.trim()) &&
@@ -273,7 +270,7 @@ export default function DaftarPage() {
     Boolean(form.dosenPendamping) &&
     Boolean(form.deskripsiIde.trim());
 
-  const totalAnggota = 3 + extraAnggota;
+  const totalAnggota = 2 + extraAnggota;
   const prodiList = options?.prodi?.length ? options.prodi : FALLBACK_OPTIONS.prodi;
   const bidangList = options?.bidangPkm?.length
     ? options.bidangPkm
@@ -339,8 +336,8 @@ export default function DaftarPage() {
             Pendaftaran Liga PKM UTY 2026
           </h1>
           <p className="text-muted-foreground mt-2 text-sm sm:text-base">
-            Lengkapi seluruh kolom bertanda wajib (<RequiredMark />). Ketua tim dan minimal 3 anggota wajib
-            diisi sebelum mengirim pendaftaran.
+            Lengkapi seluruh kolom bertanda wajib (<RequiredMark />). Ketua tim dan minimal 2 anggota wajib
+            diisi sebelum mengirim pendaftaran (total 3–5 mahasiswa per tim).
           </p>
         </div>
 
@@ -503,7 +500,7 @@ export default function DaftarPage() {
                       Data Anggota Tim
                     </CardTitle>
                     <span className="text-xs text-muted-foreground">
-                      {totalAnggota} dari 5 slot aktif
+                      {totalAnggota} dari 4 slot aktif
                     </span>
                   </div>
                 </CardHeader>
@@ -516,7 +513,7 @@ export default function DaftarPage() {
                       <div className="flex items-center justify-between">
                         <p className="font-semibold text-sm text-foreground">
                           Anggota {i + 1}{' '}
-                          {i < 3 ? (
+                          {i < 2 ? (
                             <RequiredMark />
                           ) : (
                             <span className="text-xs font-normal text-muted-foreground ml-1">
@@ -524,7 +521,7 @@ export default function DaftarPage() {
                             </span>
                           )}
                         </p>
-                        {i >= 3 && i === totalAnggota - 1 && (
+                        {i >= 2 && i === totalAnggota - 1 && (
                           <button
                             type="button"
                             onClick={() => setConfirmRemoveOpen(true)}
@@ -537,19 +534,19 @@ export default function DaftarPage() {
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                         <div className="space-y-1.5 min-w-0">
                           <Label className="text-xs">
-                            Nama Lengkap{i < 3 && <RequiredMark />}
+                            Nama Lengkap{i < 2 && <RequiredMark />}
                           </Label>
                           <Input
                             className="h-10 bg-card"
                             placeholder="Nama lengkap"
-                            required={i < 3}
+                            required={i < 2}
                             value={form.anggota[i].nama}
                             onChange={(e) => setAnggota(i, 'nama', e.target.value)}
                           />
                         </div>
                         <div className="space-y-1.5 min-w-0">
                           <Label className="text-xs">
-                            NPM{i < 3 && <RequiredMark />}
+                            NPM{i < 2 && <RequiredMark />}
                           </Label>
                           <Input
                             type="text"
@@ -557,7 +554,7 @@ export default function DaftarPage() {
                             pattern="[0-9]*"
                             className={`h-10 bg-card font-mono ${fieldErrors[`npmAnggota${i + 1}`] ? 'border-rose-500 focus-visible:ring-rose-500' : ''}`}
                             placeholder="NPM (angka)"
-                            required={i < 3}
+                            required={i < 2}
                             maxLength={15}
                             value={form.anggota[i].npm}
                             onChange={(e) => {
@@ -576,10 +573,10 @@ export default function DaftarPage() {
                         </div>
                         <div className="space-y-1.5 min-w-0">
                           <Label className="text-xs">
-                            Program Studi{i < 3 && <RequiredMark />}
+                            Program Studi{i < 2 && <RequiredMark />}
                           </Label>
                           <Select
-                            required={i < 3}
+                            required={i < 2}
                             value={form.anggota[i].prodi}
                             onValueChange={(v: string | null) =>
                               setAnggota(i, 'prodi', v ?? '')
@@ -604,7 +601,7 @@ export default function DaftarPage() {
                       className="w-full h-10 border-dashed bg-background hover:bg-secondary text-foreground"
                       onClick={() => setExtraAnggota((e) => e + 1)}
                     >
-                      Tambah Anggota Opsional (Anggota {3 + extraAnggota + 1} dari 5)
+                      Tambah Anggota Opsional (Anggota {2 + extraAnggota + 1} dari 4)
                     </Button>
                   )}
                 </CardContent>
@@ -692,7 +689,7 @@ export default function DaftarPage() {
                     {manualDosen ? (
                       <Input
                         className="h-10 bg-background"
-                        placeholder="Ketik nama lengkap dosen pendamping"
+                        placeholder="Ketik nama lengkap rencana dosen pendamping"
                         required
                         value={form.dosenPendamping}
                         onChange={(e) => setField('dosenPendamping', e.target.value)}
@@ -716,11 +713,14 @@ export default function DaftarPage() {
                         <SelectContent>
                           <MemoSelectItems items={dosenList} />
                           <SelectItem value={MANUAL_DOSEN_VALUE}>
-                            Dosen Lainnya (Ketik Manual)
+                            Dosen Lainnya (Tulis Rencana Dosen)
                           </SelectItem>
                         </SelectContent>
                       </Select>
                     )}
+                    <p className="text-xs text-muted-foreground">
+                      Jika tidak ada dalam daftar, pilih &quot;Dosen Lainnya (Tulis Rencana Dosen)&quot; untuk menuliskan rencana dosen yang akan mendampingi.
+                    </p>
                   </div>
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -784,7 +784,7 @@ export default function DaftarPage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">02. Anggota Wajib (1–3)</span>
+                      <span className="text-muted-foreground">02. Anggota Wajib (1–2)</span>
                       <span
                         className={`text-xs font-medium px-2 py-0.5 rounded ${
                           anggotaComplete

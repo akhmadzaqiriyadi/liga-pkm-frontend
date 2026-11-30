@@ -87,24 +87,11 @@ export const RegistrationPayloadSchema = z
       .trim()
       .min(1, 'Program studi Anggota 2 wajib dipilih'),
 
-    namaAnggota3: z
-      .string()
-      .trim()
-      .min(1, 'Nama Anggota 3 wajib diisi')
-      .min(3, 'Nama Anggota 3 minimal 3 karakter'),
-    npmAnggota3: z
-      .string()
-      .trim()
-      .min(1, 'NPM Anggota 3 wajib diisi')
-      .regex(NUMERIC_ONLY_REGEX, 'NPM Anggota 3 harus berupa angka saja (tanpa huruf atau simbol)')
-      .min(8, 'NPM Anggota 3 minimal 8 digit angka')
-      .max(15, 'NPM Anggota 3 maksimal 15 digit angka'),
-    prodiAnggota3: z
-      .string()
-      .trim()
-      .min(1, 'Program studi Anggota 3 wajib dipilih'),
+    // Anggota 3-4 (Opsional)
+    namaAnggota3: z.string().trim().optional(),
+    npmAnggota3: z.string().trim().optional(),
+    prodiAnggota3: z.string().trim().optional(),
 
-    // Anggota 4-5 (Opsional)
     namaAnggota4: z.string().trim().optional(),
     npmAnggota4: z.string().trim().optional(),
     prodiAnggota4: z.string().trim().optional(),
@@ -138,6 +125,35 @@ export const RegistrationPayloadSchema = z
       .min(20, 'Deskripsi ide minimal 20 karakter'),
   })
   .superRefine((data, ctx) => {
+    if (data.namaAnggota3 || data.npmAnggota3 || data.prodiAnggota3) {
+      if (!data.namaAnggota3 || data.namaAnggota3.length < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Nama Anggota 3 minimal 3 karakter',
+          path: ['namaAnggota3'],
+        });
+      }
+      if (
+        !data.npmAnggota3 ||
+        !NUMERIC_ONLY_REGEX.test(data.npmAnggota3) ||
+        data.npmAnggota3.length < 8 ||
+        data.npmAnggota3.length > 15
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'NPM Anggota 3 harus berupa angka 8-15 digit',
+          path: ['npmAnggota3'],
+        });
+      }
+      if (!data.prodiAnggota3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Program studi Anggota 3 wajib dipilih',
+          path: ['prodiAnggota3'],
+        });
+      }
+    }
+
     if (data.namaAnggota4 || data.npmAnggota4 || data.prodiAnggota4) {
       if (!data.namaAnggota4 || data.namaAnggota4.length < 3) {
         ctx.addIssue({
