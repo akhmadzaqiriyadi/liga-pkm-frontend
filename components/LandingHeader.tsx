@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { id: 'alur', label: 'Alur' },
   { id: 'ketentuan', label: 'Ketentuan' },
   { id: 'bidang', label: 'Bidang PKM' },
+  { id: 'timeline', label: 'Roadmap' },
 ];
 
 export function scrollToSection(id: string) {
