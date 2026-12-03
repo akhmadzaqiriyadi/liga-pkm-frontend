@@ -110,20 +110,22 @@ const SubmissionDesktopRow = memo(function SubmissionDesktopRow({
 }) {
   return (
     <TableRow className="hover:bg-background/50">
-      <TableCell>
-        <div className="font-medium text-foreground">{item.namaKetua}</div>
-        <div className="font-mono text-xs text-muted-foreground">
+      <TableCell className="min-w-0">
+        <div className="font-medium text-foreground truncate">{item.namaKetua}</div>
+        <div className="font-mono text-xs text-muted-foreground truncate">
           {item.npmKetua}
         </div>
       </TableCell>
-      <TableCell className="text-sm text-muted-foreground">
-        {item.prodiKetua}
+      <TableCell className="text-sm text-muted-foreground min-w-0">
+        <div className="truncate">{item.prodiKetua}</div>
       </TableCell>
-      <TableCell className="max-w-xs truncate text-sm text-foreground">
-        {item.judulDiusulkan}
+      <TableCell className="text-sm text-foreground min-w-0">
+        <div className="truncate" title={item.judulDiusulkan}>
+          {item.judulDiusulkan}
+        </div>
       </TableCell>
-      <TableCell>
-        <Badge variant="outline" className="text-xs font-normal bg-background">
+      <TableCell className="min-w-0">
+        <Badge variant="outline" className="text-xs font-normal bg-background max-w-full truncate inline-block align-middle">
           {item.bidangPkm}
         </Badge>
       </TableCell>
@@ -133,7 +135,7 @@ const SubmissionDesktopRow = memo(function SubmissionDesktopRow({
       <TableCell className="font-mono text-xs text-muted-foreground whitespace-nowrap">
         {new Date(item.createdAt).toLocaleDateString('id-ID')}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="text-right whitespace-nowrap">
         <Button
           size="sm"
           variant="outline"
@@ -253,15 +255,24 @@ export default function AdminSubmissionsPage() {
     onSuccess: (_res, variables) => {
       queryClient.setQueryData<SubmissionsResponse>(queryKey, (old) => {
         if (!old?.data?.items) return old;
+        const target = old.data.items.find((item) => item.id === variables.id);
+        const oldStatus = target?.status;
+        const newSt = variables.status as Submission['status'];
+        const nextSummary = old.data.summary ? { ...old.data.summary } : undefined;
+        if (nextSummary && oldStatus && oldStatus !== newSt) {
+          nextSummary[oldStatus] = Math.max(0, (nextSummary[oldStatus] || 0) - 1);
+          nextSummary[newSt] = (nextSummary[newSt] || 0) + 1;
+        }
         return {
           ...old,
           data: {
             ...old.data,
+            summary: nextSummary,
             items: old.data.items.map((item) =>
               item.id === variables.id
                 ? {
                     ...item,
-                    status: variables.status as Submission['status'],
+                    status: newSt,
                     reviewerNotes: variables.notes,
                   }
                 : item
@@ -272,8 +283,17 @@ export default function AdminSubmissionsPage() {
     },
   });
 
-  const items = useMemo(() => data?.data?.items ?? [], [data]);
-  const total = data?.data?.total ?? 0;
+  const items = useMemo(
+    () =>
+      (data?.data?.items ?? []).filter(
+        (item) => Boolean(item.id?.trim()) && Boolean(item.namaKetua?.trim())
+      ),
+    [data]
+  );
+  const total =
+    items.length === 0 && !search && !statusFilter && !bidangFilter
+      ? 0
+      : (data?.data?.totalAll ?? data?.data?.total ?? 0);
   const totalPages = Math.max(1, data?.data?.totalPages ?? 1);
   const safePage = Math.min(page, totalPages);
 
@@ -289,17 +309,22 @@ export default function AdminSubmissionsPage() {
     }
   }, [safePage, totalPages, search, statusFilter, bidangFilter, queryClient]);
 
+  const summary = data?.data?.summary;
   const pendingCount = useMemo(
-    () => items.filter((i) => i.status === 'pending').length,
-    [items]
+    () => summary?.pending ?? items.filter((i) => i.status === 'pending').length,
+    [summary, items]
   );
   const reviewedCount = useMemo(
-    () => items.filter((i) => i.status === 'reviewed').length,
-    [items]
+    () => summary?.reviewed ?? items.filter((i) => i.status === 'reviewed').length,
+    [summary, items]
   );
   const approvedCount = useMemo(
-    () => items.filter((i) => i.status === 'approved').length,
-    [items]
+    () => summary?.approved ?? items.filter((i) => i.status === 'approved').length,
+    [summary, items]
+  );
+  const rejectedCount = useMemo(
+    () => summary?.rejected ?? items.filter((i) => i.status === 'rejected').length,
+    [summary, items]
   );
 
   const hasActiveFilters = Boolean(searchInput || search || statusFilter || bidangFilter);
@@ -399,7 +424,7 @@ export default function AdminSubmissionsPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     <div className="bg-card border border-border rounded-lg p-4">
                       <p className="text-xs font-medium text-muted-foreground">Total Pendaftar</p>
                       <p className="font-mono text-2xl font-bold text-foreground mt-1 tabular-nums">
@@ -407,21 +432,27 @@ export default function AdminSubmissionsPage() {
                       </p>
                     </div>
                     <div className="bg-card border border-border rounded-lg p-4">
-                      <p className="text-xs font-medium text-muted-foreground">Menunggu (Hal. Ini)</p>
+                      <p className="text-xs font-medium text-muted-foreground">Menunggu</p>
                       <p className="font-mono text-2xl font-bold text-amber-700 mt-1 tabular-nums">
                         {pendingCount}
                       </p>
                     </div>
                     <div className="bg-card border border-border rounded-lg p-4">
-                      <p className="text-xs font-medium text-muted-foreground">Ditinjau (Hal. Ini)</p>
+                      <p className="text-xs font-medium text-muted-foreground">Ditinjau</p>
                       <p className="font-mono text-2xl font-bold text-sky-700 mt-1 tabular-nums">
                         {reviewedCount}
                       </p>
                     </div>
                     <div className="bg-card border border-border rounded-lg p-4">
-                      <p className="text-xs font-medium text-muted-foreground">Disetujui (Hal. Ini)</p>
+                      <p className="text-xs font-medium text-muted-foreground">Disetujui</p>
                       <p className="font-mono text-2xl font-bold text-emerald-700 mt-1 tabular-nums">
                         {approvedCount}
+                      </p>
+                    </div>
+                    <div className="bg-card border border-border rounded-lg p-4 col-span-2 sm:col-span-1">
+                      <p className="text-xs font-medium text-muted-foreground">Ditolak</p>
+                      <p className="font-mono text-2xl font-bold text-rose-700 mt-1 tabular-nums">
+                        {rejectedCount}
                       </p>
                     </div>
                   </div>
@@ -520,8 +551,8 @@ export default function AdminSubmissionsPage() {
                       </div>
                     ) : (
                                     <>
-                                      {/* Mobile Card List (< md) */}
-                                      <div className="md:hidden divide-y divide-border">
+                                      {/* Mobile & Tablet Card List (< lg) */}
+                                      <div className="lg:hidden divide-y divide-border">
                                         {items.length === 0 ? (
                                           <div className="text-center py-12 px-4 text-sm text-muted-foreground">
                                             {hasActiveFilters
@@ -539,18 +570,18 @@ export default function AdminSubmissionsPage() {
                                         )}
                                       </div>
 
-                                      {/* Tablet & Desktop Table (md+) */}
-                                      <div className="hidden md:block overflow-x-auto">
-                                        <Table>
+                                      {/* Desktop Table (lg+) */}
+                                      <div className="hidden lg:block overflow-x-auto">
+                                        <Table className="table-fixed w-full">
                                           <TableHeader>
                                             <TableRow className="bg-background/60 hover:bg-background/60">
-                                              <TableHead className="font-semibold text-foreground">Ketua Tim</TableHead>
-                                              <TableHead className="font-semibold text-foreground">Prodi</TableHead>
-                                              <TableHead className="font-semibold text-foreground">Judul Proposal</TableHead>
-                                              <TableHead className="font-semibold text-foreground">Bidang PKM</TableHead>
-                                              <TableHead className="font-semibold text-foreground">Status</TableHead>
-                                              <TableHead className="font-semibold text-foreground">Tanggal</TableHead>
-                                              <TableHead className="text-right font-semibold text-foreground">Aksi</TableHead>
+                                              <TableHead className="w-[18%] font-semibold text-foreground">Ketua Tim</TableHead>
+                                              <TableHead className="w-[14%] font-semibold text-foreground">Prodi</TableHead>
+                                              <TableHead className="w-[26%] font-semibold text-foreground">Judul Proposal</TableHead>
+                                              <TableHead className="w-[17%] font-semibold text-foreground">Bidang PKM</TableHead>
+                                              <TableHead className="w-[9%] font-semibold text-foreground">Status</TableHead>
+                                              <TableHead className="w-[8%] font-semibold text-foreground">Tanggal</TableHead>
+                                              <TableHead className="w-[8%] text-right font-semibold text-foreground">Aksi</TableHead>
                                             </TableRow>
                                           </TableHeader>
                                           <TableBody>
@@ -616,21 +647,22 @@ export default function AdminSubmissionsPage() {
                         }
                       }}
                     >
-                        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-2xl max-h-[90vh] overflow-y-auto bg-card">
-                          <DialogHeader className="border-b border-border pb-3">
-                            <DialogTitle className="text-lg font-bold text-foreground">
+                        <DialogContent className="flex flex-col w-[calc(100vw-1.5rem)] max-w-[calc(100vw-1.5rem)] sm:max-w-2xl max-h-[90dvh] overflow-hidden p-0 bg-card gap-0">
+                          <DialogHeader className="border-b border-border px-4 sm:px-6 py-4 pr-12 shrink-0">
+                            <DialogTitle className="text-base sm:text-lg font-bold text-foreground">
                               Detail Pendaftaran Tim
                             </DialogTitle>
                           </DialogHeader>
 
+                          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4">
                           {detailData ? (
-                            <div className="space-y-4 text-sm pt-1">
-                              <div className="flex flex-wrap items-center justify-between gap-3 bg-background border border-border rounded-lg px-4 py-3">
+                            <div className="space-y-4 text-sm min-w-0">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-background border border-border rounded-lg px-4 py-3 min-w-0">
                                 <div className="min-w-0">
                                   <span className="text-xs text-muted-foreground block">ID Pendaftaran</span>
                                   <code className="font-mono text-xs text-foreground break-all">{detailData.id}</code>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
                                   <CopyIdButton id={detailData.id} />
                                   {(() => {
                                     const waHref = formatWaLink(
@@ -655,28 +687,28 @@ export default function AdminSubmissionsPage() {
                                 </div>
                               </div>
 
-                              <Card className="border-border shadow-none bg-background/50">
+                              <Card className="border-border shadow-none bg-background/50 min-w-0">
                                 <CardHeader className="pb-2">
                                   <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                     Data Ketua Tim
                                   </CardTitle>
                                 </CardHeader>
-                                <CardContent className="grid sm:grid-cols-2 gap-2 text-sm">
-                                  <div>
+                                <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">Nama</span>
-                                    <span className="font-medium text-foreground">{detailData.namaKetua}</span>
+                                    <span className="font-medium text-foreground break-words">{detailData.namaKetua}</span>
                                   </div>
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">NPM</span>
-                                    <span className="font-mono text-foreground">{detailData.npmKetua}</span>
+                                    <span className="font-mono text-foreground break-all">{detailData.npmKetua}</span>
                                   </div>
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">Program Studi</span>
-                                    <span className="text-foreground">{detailData.prodiKetua}</span>
+                                    <span className="text-foreground break-words">{detailData.prodiKetua}</span>
                                   </div>
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">WhatsApp</span>
-                                    <span className="font-mono text-foreground">
+                                    <span className="font-mono text-foreground break-all">
                                       {detailData.noWhatsappKetua}
                                     </span>
                                   </div>
@@ -684,7 +716,7 @@ export default function AdminSubmissionsPage() {
                               </Card>
 
                               {anggotaList.length > 0 && (
-                                <Card className="border-border shadow-none bg-background/50">
+                                <Card className="border-border shadow-none bg-background/50 min-w-0">
                                   <CardHeader className="pb-2">
                                     <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                       Anggota Tim ({anggotaList.length})
@@ -692,10 +724,10 @@ export default function AdminSubmissionsPage() {
                                   </CardHeader>
                                   <CardContent className="divide-y divide-border">
                                     {anggotaList.map((a, idx) => (
-                                      <div key={idx} className="py-2 first:pt-0 last:pb-0 flex justify-between gap-3">
-                                        <div>
-                                          <span className="font-medium text-foreground">{a.nama}</span>
-                                          <span className="text-xs text-muted-foreground block">{a.prodi}</span>
+                                      <div key={idx} className="py-2.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3 min-w-0">
+                                        <div className="min-w-0">
+                                          <span className="font-medium text-foreground break-words">{a.nama}</span>
+                                          <span className="text-xs text-muted-foreground block break-words">{a.prodi}</span>
                                         </div>
                                         <span className="font-mono text-xs text-muted-foreground shrink-0">
                                           {a.npm}
@@ -706,41 +738,41 @@ export default function AdminSubmissionsPage() {
                                 </Card>
                               )}
 
-                              <Card className="border-border shadow-none bg-background/50">
+                              <Card className="border-border shadow-none bg-background/50 min-w-0">
                                 <CardHeader className="pb-2">
                                   <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                     Data Proposal
                                   </CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-2.5 text-sm">
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">Judul Usulan</span>
-                                    <span className="font-semibold text-foreground">
+                                    <span className="font-semibold text-foreground break-words">
                                       {detailData.judulDiusulkan}
                                     </span>
                                   </div>
-                                  <div className="grid sm:grid-cols-2 gap-2">
-                                    <div>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div className="min-w-0">
                                       <span className="text-xs text-muted-foreground block">Bidang PKM</span>
-                                      <span className="text-foreground">{detailData.bidangPkm}</span>
+                                      <span className="text-foreground break-words">{detailData.bidangPkm}</span>
                                     </div>
                                     {detailData.skemaSdgs && (
-                                      <div>
+                                      <div className="min-w-0">
                                         <span className="text-xs text-muted-foreground block">Skema SDGs</span>
-                                        <span className="text-foreground">{detailData.skemaSdgs}</span>
+                                        <span className="text-foreground break-words">{detailData.skemaSdgs}</span>
                                       </div>
                                     )}
                                   </div>
-                                  <div>
+                                  <div className="min-w-0">
                                     <span className="text-xs text-muted-foreground block">Dosen Pendamping</span>
-                                    <span className="text-foreground">{detailData.dosenPendamping}</span>
+                                    <span className="text-foreground break-words">{detailData.dosenPendamping}</span>
                                   </div>
                                   {detailData.deskripsiIde && (
-                                    <div>
+                                    <div className="min-w-0">
                                       <span className="text-xs text-muted-foreground block mb-1">
                                         Deskripsi Ide
                                       </span>
-                                      <p className="text-muted-foreground bg-card p-3 rounded-md border border-border leading-relaxed whitespace-pre-line">
+                                      <p className="text-muted-foreground bg-card p-3 rounded-md border border-border leading-relaxed whitespace-pre-line break-words">
                                         {detailData.deskripsiIde}
                                       </p>
                                     </div>
@@ -824,6 +856,7 @@ export default function AdminSubmissionsPage() {
                           ) : (
                             <p className="text-muted-foreground text-center py-8">Data tidak tersedia.</p>
                           )}
+                          </div>
                         </DialogContent>
                     </Dialog>
                   </main>
