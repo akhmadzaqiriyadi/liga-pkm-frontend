@@ -42,7 +42,7 @@ const KETENTUAN_LIST = [
   {
     label: 'Dosen Pendamping',
     tag: 'Wajib',
-    detail: 'Setiap tim wajib memilih 1 dosen pendamping dari 31 dosen pembimbing Liga PKM UTY yang terdaftar pada sistem. Jika tidak ada dalam daftar, dapat menuliskan rencana dosen yang akan mendampingi.',
+    detail: 'Setiap tim wajib memilih 1 dosen pendamping dari 30 dosen pembimbing Liga PKM UTY yang terdaftar pada sistem. Jika tidak ada dalam daftar, dapat menuliskan rencana dosen yang akan mendampingi.',
   },
 ];
 
@@ -245,10 +245,10 @@ export default function LandingPage() {
                 <div className="flex items-baseline gap-2">
                   <span
                     data-gsap="count"
-                    data-target="31"
+                    data-target="30"
                     className="font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums drop-shadow-sm"
                   >
-                    31
+                    30
                   </span>
                   <span className="text-xs sm:text-sm text-sky-100/95 drop-shadow-sm">
                     Dosen Pendamping
@@ -479,14 +479,29 @@ export default function LandingPage() {
                 koordinasi bersama dosen pendamping.
               </p>
             </div>
-            <Link href="/daftar">
-              <Button
-                size="lg"
-                className="h-11 px-8 text-sm font-semibold bg-white text-[#0a4da2] hover:bg-sky-50 shadow-lg shadow-sky-950/20 transition-all hover:scale-105 active:scale-95"
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <Link href="/daftar">
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto h-11 px-8 text-sm font-semibold bg-white text-[#0a4da2] hover:bg-sky-50 shadow-lg shadow-sky-950/20 transition-all hover:scale-105 active:scale-95"
+                >
+                  Mulai Pendaftaran
+                </Button>
+              </Link>
+              <a
+                href="https://wa.me/6285740303194?text=Halo%20Admin%20Liga%20PKM%20UTY%202026%2C%20saya%20ingin%20bertanya%20terkait%20pendaftaran."
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Mulai Pendaftaran
-              </Button>
-            </Link>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full sm:w-auto h-11 px-6 text-sm font-medium bg-white/10 text-white border-white/30 hover:bg-white/20 hover:text-white transition-all hover:scale-105 active:scale-95"
+                >
+                  Contact Admin
+                </Button>
+              </a>
+            </div>
           </div>
         </section>
       </main>

@@ -44,7 +44,6 @@ export const FALLBACK_OPTIONS: OptionsData = {
     'Adi Wibawa',
     'Afwan Anggara',
     "Annisa Mu'awanah Sukmawati",
-    'Dany Setiawan',
     'Eka Faisal Nurhidayatullah',
     'Endah Tisnawati',
     'Erna Fitri Komariyah',
@@ -70,7 +69,7 @@ export const FALLBACK_OPTIONS: OptionsData = {
     'Hendro Trieddiantoro Putro',
     'Juhansar',
     'Ari Zaqi Al-Faristy',
-    'Dewi',
+    'Dewi Nopita',
   ],
 };
 

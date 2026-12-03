@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { FALLBACK_OPTIONS } from '@/src/data/fallbackOptions';
 import { buildAppsScriptUrl, parseUpstreamJson } from '@/lib/backendApi';
 
+export const maxDuration = 30;
+
 interface UpstreamOptionsPayload {
   success?: boolean;
   status_code?: number;
@@ -18,7 +20,7 @@ export async function GET() {
     const res = await fetch(buildAppsScriptUrl('options'), {
       cache: 'no-store',
       redirect: 'follow',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(15000),
     });
 
     const parsed = await parseUpstreamJson<UpstreamOptionsPayload>(res);
@@ -32,12 +34,22 @@ export async function GET() {
     }
 
     const remoteData = parsed.data.data || {};
+    const rawDosen = remoteData.dosenPendamping?.length
+      ? remoteData.dosenPendamping
+      : FALLBACK_OPTIONS.dosenPendamping;
+
+    const normalizedDosen = Array.from(
+      new Set(
+        rawDosen
+          .filter((name) => name.trim() !== 'Dany Setiawan')
+          .map((name) => (name.trim() === 'Dewi' ? 'Dewi Nopita' : name))
+      )
+    );
+
     const mergedData = {
       prodi: remoteData.prodi?.length ? remoteData.prodi : FALLBACK_OPTIONS.prodi,
       bidangPkm: remoteData.bidangPkm?.length ? remoteData.bidangPkm : FALLBACK_OPTIONS.bidangPkm,
-      dosenPendamping: remoteData.dosenPendamping?.length
-        ? remoteData.dosenPendamping
-        : FALLBACK_OPTIONS.dosenPendamping,
+      dosenPendamping: normalizedDosen,
     };
 
     return NextResponse.json(

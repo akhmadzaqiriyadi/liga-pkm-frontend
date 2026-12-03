@@ -6,6 +6,8 @@ import {
   parseUpstreamJson,
 } from '@/lib/backendApi';
 
+export const maxDuration = 30;
+
 const CSV_HEADERS = [
   'id',
   'namaKetua',
@@ -64,7 +66,7 @@ export async function GET() {
 
     const res = await fetch(url, {
       redirect: 'follow',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(25000),
       cache: 'no-store',
     });
 
