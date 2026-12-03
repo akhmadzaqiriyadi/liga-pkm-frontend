@@ -5,6 +5,8 @@ import {
   parseUpstreamJson,
 } from '@/lib/backendApi';
 
+export const maxDuration = 30;
+
 interface TrackResponse {
   success?: boolean;
   status_code?: number;
@@ -24,7 +26,7 @@ export async function GET(req: NextRequest) {
 
     const res = await fetch(buildAppsScriptUrl('track', { id }), {
       redirect: 'follow',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(20000),
       cache: 'no-store',
     });
 

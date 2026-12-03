@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildAppsScriptUrl, getBackendSecret, parseUpstreamJson } from '@/lib/backendApi';
 
+export const maxDuration = 30;
+
 const VALID_STATUSES = new Set(['pending', 'reviewed', 'approved', 'rejected']);
 
 interface UpdateStatusResponse {
@@ -37,7 +39,7 @@ export async function PATCH(
         secret: getBackendSecret(),
       }),
       redirect: 'follow',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(20000),
     });
 
     const parsed = await parseUpstreamJson<UpdateStatusResponse>(res);

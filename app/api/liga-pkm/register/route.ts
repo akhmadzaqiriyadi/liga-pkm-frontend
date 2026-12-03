@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RegistrationPayloadSchema } from '@/src/schemas/registrationSchema';
 import { buildAppsScriptUrl, getBackendBaseUrl, parseUpstreamJson } from '@/lib/backendApi';
 
+export const maxDuration = 30;
+
 interface RegisterUpstreamResponse {
   success?: boolean;
   status_code?: number;
@@ -44,7 +46,7 @@ export async function POST(request: NextRequest) {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(upstreamPayload),
       redirect: 'follow',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(25000),
     });
 
     const parsed = await parseUpstreamJson<RegisterUpstreamResponse>(res);
@@ -64,15 +66,23 @@ export async function POST(request: NextRequest) {
     const statusCode = data?.status_code || res.status || (data?.success ? 201 : 400);
     return NextResponse.json(data, { status: statusCode });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Kesalahan jaringan';
+    const isTimeout =
+      err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    const msg = isTimeout
+      ? 'Server Google Apps Script sedang lambat merespons (timeout). Silakan coba kirim ulang beberapa detik lagi, atau cek menu Cek Status.'
+      : err instanceof Error
+        ? err.message
+        : 'Kesalahan jaringan';
     return NextResponse.json(
       {
         success: false,
         error: {
-          message: `Tidak dapat terhubung ke server API (${getBackendBaseUrl()}): ${msg}`,
+          message: isTimeout
+            ? msg
+            : `Tidak dapat terhubung ke server API (${getBackendBaseUrl()}): ${msg}`,
         },
       },
-      { status: 502 }
+      { status: isTimeout ? 504 : 502 }
     );
   }
 }

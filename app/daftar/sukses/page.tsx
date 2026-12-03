@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CopyIdButton } from '@/components/CopyIdButton';
 import { BrandLogo } from '@/components/BrandLogo';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default async function SuksesPage({
   searchParams,
@@ -37,16 +38,29 @@ export default async function SuksesPage({
           </div>
 
           {id && (
-            <div className="bg-background border border-border rounded-lg p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-muted-foreground mb-1">
-                  ID Pendaftaran Resmi
-                </p>
-                <code className="text-sm font-mono font-semibold text-primary break-all">
-                  {id}
-                </code>
+            <div className="space-y-3">
+              <div className="bg-background border border-border rounded-lg p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">
+                    ID Pendaftaran Resmi
+                  </p>
+                  <code className="text-sm font-mono font-semibold text-primary break-all">
+                    {id}
+                  </code>
+                </div>
+                <CopyIdButton id={id} />
               </div>
-              <CopyIdButton id={id} />
+
+              <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                <AlertTitle className="font-semibold text-amber-900">
+                  Penting: Simpan ID Pendaftaran Anda
+                </AlertTitle>
+                <AlertDescription className="text-amber-800 text-xs sm:text-sm leading-relaxed">
+                  Harap salin, catat, atau screenshot ID di atas dengan baik untuk mengecek status
+                  peninjauan tim pada halaman <strong>Cek Status</strong>. Jika ID hilang, hubungi
+                  panitia agar ID dapat dikirimkan kembali melalui nomor WhatsApp ketua yang terdaftar.
+                </AlertDescription>
+              </Alert>
             </div>
           )}
 

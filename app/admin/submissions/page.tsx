@@ -16,6 +16,7 @@ import {
 } from '@/src/services/ligaPkmService';
 import { StatusBadge } from '@/components/StatusBadge';
 import { BrandLogo } from '@/components/BrandLogo';
+import { CopyIdButton } from '@/components/CopyIdButton';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -190,6 +191,18 @@ const SubmissionMobileCard = memo(function SubmissionMobileCard({
     </div>
   );
 });
+
+function formatWaLink(rawPhone: string | undefined, submissionId: string, namaKetua: string): string | null {
+  const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+  if (!digits) return null;
+  const normalized = digits.startsWith('0')
+    ? `62${digits.slice(1)}`
+    : digits.startsWith('62')
+      ? digits
+      : `62${digits}`;
+  const message = `Halo ${namaKetua}, berikut ID Pendaftaran Resmi Liga PKM UTY 2026 tim Anda:\n\n${submissionId}\n\nSilakan gunakan ID tersebut untuk mengecek status peninjauan di menu Cek Status.`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}
 
 const PAGE_SIZE = 10;
 
@@ -421,7 +434,7 @@ export default function AdminSubmissionsPage() {
                       <div className="md:col-span-5 min-w-0">
                         <Input
                           className="h-10 bg-background"
-                          placeholder="Cari nama ketua, NPM, judul, atau dosen..."
+                          placeholder="Cari nama ketua, NPM, No. WA, judul, atau dosen..."
                           value={searchInput}
                           onChange={(e) => {
                             setSearchInput(e.target.value);
@@ -612,12 +625,34 @@ export default function AdminSubmissionsPage() {
 
                           {detailData ? (
                             <div className="space-y-4 text-sm pt-1">
-                              <div className="flex flex-wrap items-center justify-between gap-2 bg-background border border-border rounded-lg px-4 py-3">
-                                <div>
+                              <div className="flex flex-wrap items-center justify-between gap-3 bg-background border border-border rounded-lg px-4 py-3">
+                                <div className="min-w-0">
                                   <span className="text-xs text-muted-foreground block">ID Pendaftaran</span>
-                                  <code className="font-mono text-xs text-foreground">{detailData.id}</code>
+                                  <code className="font-mono text-xs text-foreground break-all">{detailData.id}</code>
                                 </div>
-                                <StatusBadge status={detailData.status} />
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <CopyIdButton id={detailData.id} />
+                                  {(() => {
+                                    const waHref = formatWaLink(
+                                      detailData.noWhatsappKetua,
+                                      detailData.id,
+                                      detailData.namaKetua
+                                    );
+                                    return waHref ? (
+                                      <a href={waHref} target="_blank" rel="noopener noreferrer">
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          variant="outline"
+                                          className="h-8 text-xs border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                        >
+                                          Kirim ID via WA
+                                        </Button>
+                                      </a>
+                                    ) : null;
+                                  })()}
+                                  <StatusBadge status={detailData.status} />
+                                </div>
                               </div>
 
                               <Card className="border-border shadow-none bg-background/50">
