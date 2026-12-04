@@ -18,7 +18,7 @@ interface UpstreamOptionsPayload {
 export async function GET() {
   try {
     const res = await fetch(buildAppsScriptUrl('options'), {
-      cache: 'no-store',
+      next: { revalidate: 300 },
       redirect: 'follow',
       signal: AbortSignal.timeout(15000),
     });
@@ -57,7 +57,12 @@ export async function GET() {
         ...parsed.data,
         data: mergedData,
       },
-      { status: parsed.data.status_code || res.status || 200 }
+      {
+        status: parsed.data.status_code || res.status || 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
     );
   } catch {
     return NextResponse.json({
