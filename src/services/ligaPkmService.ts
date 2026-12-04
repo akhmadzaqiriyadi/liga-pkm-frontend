@@ -71,6 +71,13 @@ export interface SubmissionsResponse {
   data: {
     items: Submission[];
     total: number;
+    totalAll?: number;
+    summary?: {
+      pending: number;
+      reviewed: number;
+      approved: number;
+      rejected: number;
+    };
     page: number;
     limit: number;
     totalPages: number;
