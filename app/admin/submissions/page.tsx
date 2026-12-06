@@ -290,25 +290,6 @@ export default function AdminSubmissionsPage() {
       ),
     [data]
   );
-  const total =
-    items.length === 0 && !search && !statusFilter && !bidangFilter
-      ? 0
-      : (data?.data?.totalAll ?? data?.data?.total ?? 0);
-  const totalPages = Math.max(1, data?.data?.totalPages ?? 1);
-  const safePage = Math.min(page, totalPages);
-
-  // Prefetch next page in background so pagination feels instant
-  useEffect(() => {
-    if (safePage < totalPages) {
-      const nextPage = safePage + 1;
-      queryClient.prefetchQuery({
-        queryKey: ['submissions', nextPage, search, statusFilter, bidangFilter],
-        queryFn: () => getAdminSubmissions(nextPage, search, statusFilter, bidangFilter, PAGE_SIZE),
-        staleTime: 60 * 1000,
-      });
-    }
-  }, [safePage, totalPages, search, statusFilter, bidangFilter, queryClient]);
-
   const summary = data?.data?.summary;
   const pendingCount = useMemo(
     () => summary?.pending ?? items.filter((i) => i.status === 'pending').length,
@@ -326,6 +307,34 @@ export default function AdminSubmissionsPage() {
     () => summary?.rejected ?? items.filter((i) => i.status === 'rejected').length,
     [summary, items]
   );
+
+  const totalAll = data?.data?.totalAll;
+  const total =
+    totalAll !== undefined
+      ? totalAll
+      : summary
+        ? summary.pending + summary.reviewed + summary.approved + summary.rejected
+        : !search && !statusFilter && !bidangFilter && page === 1 && items.length < PAGE_SIZE
+          ? items.length
+          : pendingCount + reviewedCount + approvedCount + rejectedCount;
+
+  const totalPages = Math.max(
+    1,
+    data?.data?.totalAll !== undefined ? (data?.data?.totalPages ?? 1) : Math.ceil(total / PAGE_SIZE)
+  );
+  const safePage = Math.min(page, totalPages);
+
+  // Prefetch next page in background so pagination feels instant
+  useEffect(() => {
+    if (safePage < totalPages) {
+      const nextPage = safePage + 1;
+      queryClient.prefetchQuery({
+        queryKey: ['submissions', nextPage, search, statusFilter, bidangFilter],
+        queryFn: () => getAdminSubmissions(nextPage, search, statusFilter, bidangFilter, PAGE_SIZE),
+        staleTime: 60 * 1000,
+      });
+    }
+  }, [safePage, totalPages, search, statusFilter, bidangFilter, queryClient]);
 
   const hasActiveFilters = Boolean(searchInput || search || statusFilter || bidangFilter);
 
