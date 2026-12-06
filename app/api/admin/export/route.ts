@@ -84,7 +84,13 @@ export async function GET() {
     }
 
     const items: Record<string, unknown>[] = Array.isArray(data?.data?.items)
-      ? data.data.items.map((item) => normalizeSubmission(item))
+      ? data.data.items
+          .map((item) => normalizeSubmission(item))
+          .filter(
+            (item) =>
+              String(item.id ?? '').trim() !== '' &&
+              String(item.namaKetua ?? '').trim() !== ''
+          )
       : [];
 
     const rows = [
