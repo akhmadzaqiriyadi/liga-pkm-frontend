@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/BrandLogo';
+import { WHATSAPP_GROUP_URL } from '@/components/WhatsAppGroupCard';
 
 function RequiredMark() {
   return <span className="text-red-500 font-semibold ml-0.5">*</span>;
@@ -349,21 +350,30 @@ export default function DaftarPage() {
                   Perangkat Ini Sudah Mengirim Pendaftaran
                 </p>
                 <p className="text-xs sm:text-sm text-muted-foreground break-words">
-                  ID Pendaftaran Anda:{' '}
-                  <code className="font-mono font-semibold text-foreground break-all">
-                    {registeredId}
-                  </code>
-                  . Satu mahasiswa/tim hanya diperbolehkan mendaftar 1 kali untuk mencegah data ganda.
+                  Pendaftaran tim dari perangkat ini sudah tercatat. Satu mahasiswa/tim hanya
+                  diperbolehkan mendaftar 1 kali untuk mencegah data ganda.
                 </p>
               </div>
-              <Link
-                href={`/cek-pendaftaran?id=${encodeURIComponent(registeredId)}`}
-                className="shrink-0"
-              >
-                <Button size="sm" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-[#083d82]">
-                  Lihat Data Saya
-                </Button>
-              </Link>
+              <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                <a
+                  href={WHATSAPP_GROUP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
+                  >
+                    Gabung Grup WA
+                  </Button>
+                </a>
+                <Link href={`/cek-pendaftaran?id=${encodeURIComponent(registeredId)}`}>
+                  <Button size="sm" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-[#083d82]">
+                    Lihat Data Saya
+                  </Button>
+                </Link>
+              </div>
             </div>
           )}
 

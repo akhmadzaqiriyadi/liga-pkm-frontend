@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { CopyIdButton } from '@/components/CopyIdButton';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { WhatsAppGroupCard } from '@/components/WhatsAppGroupCard';
 
 export default async function SuksesPage({
   searchParams,
@@ -64,6 +65,8 @@ export default async function SuksesPage({
             </div>
           )}
 
+          <WhatsAppGroupCard />
+
           <div className="border-t border-border pt-5 space-y-2.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Langkah Selanjutnya
@@ -71,10 +74,14 @@ export default async function SuksesPage({
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-baseline gap-2.5">
                 <span className="font-mono text-xs text-primary font-semibold">01</span>
-                <span>Koordinasikan pengajuan proposal dengan dosen pendamping yang dipilih.</span>
+                <span>Bergabung ke grup WhatsApp peserta di atas untuk info lanjutan lomba PKM.</span>
               </li>
               <li className="flex items-baseline gap-2.5">
                 <span className="font-mono text-xs text-primary font-semibold">02</span>
+                <span>Koordinasikan pengajuan proposal dengan dosen pendamping yang dipilih.</span>
+              </li>
+              <li className="flex items-baseline gap-2.5">
+                <span className="font-mono text-xs text-primary font-semibold">03</span>
                 <span>Pastikan nomor WhatsApp ketua aktif untuk informasi peninjauan panitia.</span>
               </li>
             </ul>

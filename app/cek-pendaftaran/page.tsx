@@ -10,6 +10,7 @@ import {
 } from '@/src/services/ligaPkmService';
 import { BrandLogo } from '@/components/BrandLogo';
 import { StatusBadge } from '@/components/StatusBadge';
+import { WhatsAppGroupCard } from '@/components/WhatsAppGroupCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -178,6 +179,8 @@ function CekPendaftaranContent() {
                 )}
               </CardContent>
             </Card>
+
+            <WhatsAppGroupCard />
 
             {/* Proposal & Pendamping */}
             <Card className="border-border shadow-none bg-card">
