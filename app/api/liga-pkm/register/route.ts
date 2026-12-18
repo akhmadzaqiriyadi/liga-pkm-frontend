@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RegistrationPayloadSchema } from '@/src/schemas/registrationSchema';
 import { buildAppsScriptUrl, getBackendBaseUrl, parseUpstreamJson } from '@/lib/backendApi';
+import {
+  isRegistrationClosed,
+  REGISTRATION_CLOSED_MESSAGE,
+} from '@/lib/registrationSchedule';
 
 export const maxDuration = 30;
 
@@ -13,6 +17,17 @@ interface RegisterUpstreamResponse {
 
 export async function POST(request: NextRequest) {
   try {
+    if (isRegistrationClosed()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error_code: 'REGISTRATION_CLOSED',
+          message: REGISTRATION_CLOSED_MESSAGE,
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
 
     // 1. Zod Validation (Strict Numeric & Content Verification)

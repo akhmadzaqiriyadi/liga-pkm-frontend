@@ -43,6 +43,13 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/BrandLogo';
 import { WHATSAPP_GROUP_URL } from '@/components/WhatsAppGroupCard';
+import { useRegistrationSchedule } from '@/hooks/useRegistrationSchedule';
+import {
+  formatCountdown,
+  isRegistrationClosed,
+  REGISTRATION_CLOSED_MESSAGE,
+  REGISTRATION_UPCOMING_CLOSURE_MESSAGE,
+} from '@/lib/registrationSchedule';
 
 function RequiredMark() {
   return <span className="text-red-500 font-semibold ml-0.5">*</span>;
@@ -85,6 +92,7 @@ const MANUAL_DOSEN_VALUE = '__manual__';
 
 export default function DaftarPage() {
   const router = useRouter();
+  const schedule = useRegistrationSchedule();
   const [extraAnggota, setExtraAnggota] = useState(0);
   const [manualDosen, setManualDosen] = useState(false);
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
@@ -210,6 +218,11 @@ export default function DaftarPage() {
     setError('');
     setFieldErrors({});
 
+    if (isRegistrationClosed()) {
+      setError(REGISTRATION_CLOSED_MESSAGE);
+      return;
+    }
+
     const payload: LigaPKMRegistrationPayload = {
       namaKetua: form.namaKetua.trim(),
       npmKetua: form.npmKetua.trim(),
@@ -280,7 +293,7 @@ export default function DaftarPage() {
     ? options.dosenPendamping
     : FALLBACK_OPTIONS.dosenPendamping;
 
-  if (loadingOptions) {
+  if (!schedule.isHydrated || loadingOptions) {
     return (
       <div className="min-h-screen bg-background">
         <header className="border-b border-border bg-card h-16" />
@@ -296,6 +309,111 @@ export default function DaftarPage() {
               <Skeleton className="h-64 w-full rounded-lg" />
             </div>
           </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (schedule.isClosed) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 sm:gap-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors min-w-0"
+            >
+              <BrandLogo size={34} />
+              <span className="truncate">Kembali ke Beranda</span>
+            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs sm:text-sm font-semibold text-foreground">
+                Status Pendaftaran
+              </span>
+              <span className="font-mono text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                Ditutup Sementara
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-2xl px-4 sm:px-6 py-12 sm:py-16">
+          <Card className="border-border shadow-xs bg-card overflow-hidden pt-0">
+            <div className="h-1.5 bg-gradient-to-r from-amber-500 to-orange-500" />
+            <CardContent className="p-6 sm:p-8 space-y-6">
+              <div className="space-y-2">
+                <span className="inline-block text-xs font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded">
+                  Tutup Sementara (WIB)
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  Pendaftaran Liga PKM UTY 2026 Sedang Ditutup Sementara
+                </h1>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  {REGISTRATION_CLOSED_MESSAGE}
+                </p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 rounded-lg border border-border bg-secondary/40 p-4 text-sm">
+                <div>
+                  <p className="text-xs text-muted-foreground">Mulai Ditutup</p>
+                  <p className="font-semibold text-foreground mt-0.5">
+                    19 Desember 2026 · 00.00 WIB
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Dibuka Kembali</p>
+                  <p className="font-semibold text-emerald-700 mt-0.5">
+                    20 Desember 2026 · 00.00 WIB
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium text-amber-900">
+                    Waktu saat ini: <span className="font-mono">{schedule.currentWibFormatted}</span>
+                  </p>
+                  <p className="text-xs text-amber-800 mt-0.5">
+                    Formulir akan otomatis terbuka kembali dalam:
+                  </p>
+                </div>
+                <span className="font-mono text-xl font-bold text-amber-900 tabular-nums shrink-0">
+                  {formatCountdown(schedule.remainingToReopenMs)}
+                </span>
+              </div>
+
+              {registeredId && (
+                <div className="rounded-lg border border-primary/25 bg-accent/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-primary">
+                      Tim Anda Sudah Terdaftar
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Anda tetap dapat memantau status peninjauan atau bergabung ke grup WhatsApp peserta.
+                    </p>
+                  </div>
+                  <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                    <Button size="sm" className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white">
+                      Gabung Grup WA
+                    </Button>
+                  </a>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Link href="/cek-pendaftaran" className="flex-1">
+                  <Button className="w-full h-10 bg-primary text-primary-foreground hover:bg-[#083d82]">
+                    Cek Status Pendaftaran
+                  </Button>
+                </Link>
+                <Link href="/" className="flex-1">
+                  <Button variant="outline" className="w-full h-10">
+                    Kembali ke Beranda
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
         </main>
       </div>
     );
@@ -343,6 +461,17 @@ export default function DaftarPage() {
         </div>
 
         <form onSubmit={handleSubmit}>
+          {schedule.isUpcomingClosure && (
+            <Alert className="mb-6 border-amber-200 bg-amber-50 text-amber-900">
+              <AlertTitle className="font-semibold text-amber-900">
+                Pemberitahuan Jadwal Penutupan Sementara (WIB)
+              </AlertTitle>
+              <AlertDescription className="text-amber-800 text-xs sm:text-sm">
+                {REGISTRATION_UPCOMING_CLOSURE_MESSAGE}
+              </AlertDescription>
+            </Alert>
+          )}
+
           {registeredId && (
             <div className="mb-6 rounded-lg border border-primary/25 bg-accent/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">

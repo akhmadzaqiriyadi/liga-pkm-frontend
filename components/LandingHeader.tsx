@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/BrandLogo';
+import { useRegistrationSchedule } from '@/hooks/useRegistrationSchedule';
 
 const NAV_ITEMS = [
   { id: 'alur', label: 'Alur' },
@@ -21,6 +22,7 @@ export function scrollToSection(id: string) {
 
 export function LandingHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { isClosed } = useRegistrationSchedule();
 
   const handleNavClick = (id: string) => {
     setMobileOpen(false);
@@ -64,8 +66,15 @@ export function LandingHeader() {
             Cek Status
           </Link>
           <Link href="/daftar">
-            <Button className="h-9 px-4 bg-primary text-primary-foreground hover:bg-[#083d82] font-medium">
-              Daftar Tim
+            <Button
+              variant={isClosed ? 'outline' : 'default'}
+              className={
+                isClosed
+                  ? 'h-9 px-4 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 font-medium'
+                  : 'h-9 px-4 bg-primary text-primary-foreground hover:bg-[#083d82] font-medium'
+              }
+            >
+              {isClosed ? 'Pendaftaran Ditutup' : 'Daftar Tim'}
             </Button>
           </Link>
         </nav>
@@ -81,8 +90,16 @@ export function LandingHeader() {
             {mobileOpen ? 'Tutup' : 'Menu'}
           </button>
           <Link href="/daftar">
-            <Button size="sm" className="h-9 px-3.5 bg-primary text-primary-foreground hover:bg-[#083d82] font-medium">
-              Daftar
+            <Button
+              size="sm"
+              variant={isClosed ? 'outline' : 'default'}
+              className={
+                isClosed
+                  ? 'h-9 px-3 border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 font-medium'
+                  : 'h-9 px-3.5 bg-primary text-primary-foreground hover:bg-[#083d82] font-medium'
+              }
+            >
+              {isClosed ? 'Ditutup' : 'Daftar'}
             </Button>
           </Link>
         </div>

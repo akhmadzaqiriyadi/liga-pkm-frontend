@@ -9,6 +9,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { LandingHeader } from '@/components/LandingHeader';
 import { HeroBannerBackground } from '@/components/HeroBannerSlideshow';
 import { GsapPageScope } from '@/components/GsapMotion';
+import { useRegistrationSchedule } from '@/hooks/useRegistrationSchedule';
 
 const ALUR_STEPS = [
   {
@@ -146,6 +147,7 @@ const ROADMAP_ITEMS = [
 
 export default function LandingPage() {
   const queryClient = useQueryClient();
+  const { isClosed } = useRegistrationSchedule();
 
   useEffect(() => {
     queryClient.prefetchQuery({
@@ -194,9 +196,13 @@ export default function LandingPage() {
                   <Button
                     data-gsap="hero-cta"
                     size="lg"
-                    className="w-full sm:w-auto h-11 px-7 text-sm font-semibold bg-primary text-primary-foreground hover:bg-[#083d82] border border-sky-400/25 shadow-md shadow-[#051d40]/30 transition-all hover:scale-105 active:scale-95"
+                    className={
+                      isClosed
+                        ? 'w-full sm:w-auto h-11 px-7 text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-md shadow-[#051d40]/30 transition-all hover:scale-105 active:scale-95'
+                        : 'w-full sm:w-auto h-11 px-7 text-sm font-semibold bg-primary text-primary-foreground hover:bg-[#083d82] border border-sky-400/25 shadow-md shadow-[#051d40]/30 transition-all hover:scale-105 active:scale-95'
+                    }
                   >
-                    Daftarkan Tim Sekarang
+                    {isClosed ? 'Pendaftaran Ditutup Sementara' : 'Daftarkan Tim Sekarang'}
                   </Button>
                 </Link>
                 <a href="#ketentuan" className="w-full sm:w-auto">
@@ -210,6 +216,12 @@ export default function LandingPage() {
                   </Button>
                 </a>
               </div>
+
+              {isClosed && (
+                <p className="text-xs sm:text-sm font-medium text-amber-200 bg-amber-950/60 border border-amber-400/30 px-4 py-1.5 rounded-full backdrop-blur-xs">
+                  Pendaftaran ditutup sementara mulai 19 Des 2026 00.00 WIB dan dibuka kembali 20 Des 2026 00.00 WIB.
+                </p>
+              )}
 
               {/* Inline Counting Stats */}
               <div
@@ -483,9 +495,13 @@ export default function LandingPage() {
               <Link href="/daftar">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto h-11 px-8 text-sm font-semibold bg-white text-[#0a4da2] hover:bg-sky-50 shadow-lg shadow-sky-950/20 transition-all hover:scale-105 active:scale-95"
+                  className={
+                    isClosed
+                      ? 'w-full sm:w-auto h-11 px-8 text-sm font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 shadow-lg shadow-sky-950/20 transition-all hover:scale-105 active:scale-95'
+                      : 'w-full sm:w-auto h-11 px-8 text-sm font-semibold bg-white text-[#0a4da2] hover:bg-sky-50 shadow-lg shadow-sky-950/20 transition-all hover:scale-105 active:scale-95'
+                  }
                 >
-                  Mulai Pendaftaran
+                  {isClosed ? 'Pendaftaran Ditutup Sementara' : 'Mulai Pendaftaran'}
                 </Button>
               </Link>
               <a
