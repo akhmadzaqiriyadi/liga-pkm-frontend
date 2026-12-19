@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import {
   buildAppsScriptUrl,
+  extractSubmissionsWithRecovery,
   getBackendSecret,
-  normalizeSubmission,
   parseUpstreamJson,
 } from '@/lib/backendApi';
 
@@ -83,15 +83,8 @@ export async function GET() {
       );
     }
 
-    const items: Record<string, unknown>[] = Array.isArray(data?.data?.items)
-      ? data.data.items
-          .map((item) => normalizeSubmission(item))
-          .filter(
-            (item) =>
-              String(item.id ?? '').trim() !== '' &&
-              String(item.namaKetua ?? '').trim() !== ''
-          )
-      : [];
+    const rawItems = Array.isArray(data?.data?.items) ? data.data.items : [];
+    const { items } = extractSubmissionsWithRecovery(rawItems);
 
     const rows = [
       CSV_HEADERS.join(','),

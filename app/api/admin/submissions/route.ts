@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildAppsScriptUrl,
+  extractSubmissionsWithRecovery,
   getBackendSecret,
-  normalizeSubmission,
   parseUpstreamJson,
 } from '@/lib/backendApi';
 
@@ -28,13 +28,6 @@ interface SubmissionsUpstreamPayload {
     limit?: number;
     totalPages?: number;
   };
-}
-
-function isRealSubmission(item: Record<string, unknown>): boolean {
-  return (
-    String(item.id ?? '').trim() !== '' &&
-    String(item.namaKetua ?? '').trim() !== ''
-  );
 }
 
 export async function GET(req: NextRequest) {
@@ -88,7 +81,7 @@ export async function GET(req: NextRequest) {
     }
 
     const rawItems = Array.isArray(data?.data?.items) ? data.data.items : [];
-    const realItems = rawItems.map(normalizeSubmission).filter(isRealSubmission);
+    const { items: realItems, headerMissing } = extractSubmissionsWithRecovery(rawItems);
 
     const summary: SummaryCounts = { pending: 0, reviewed: 0, approved: 0, rejected: 0 };
     for (const item of realItems) {
@@ -131,6 +124,7 @@ export async function GET(req: NextRequest) {
           items: paginatedItems,
           total,
           totalAll,
+          headerMissing,
           summary,
           page,
           limit,

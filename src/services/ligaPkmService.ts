@@ -72,6 +72,7 @@ export interface SubmissionsResponse {
     items: Submission[];
     total: number;
     totalAll?: number;
+    headerMissing?: boolean;
     summary?: {
       pending: number;
       reviewed: number;

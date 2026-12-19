@@ -42,6 +42,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -432,6 +433,21 @@ export default function AdminSubmissionsPage() {
                       Kelola data pendaftaran, tinjau proposal, dan perbarui status verifikasi tim.
                     </p>
                   </div>
+
+                  {data?.data?.headerMissing && (
+                    <Alert className="border-amber-200 bg-amber-50 text-amber-900">
+                      <AlertTitle className="font-semibold text-amber-900">
+                        Header Google Sheets (Baris 1) Terhapus — Mode Pemulihan Aktif
+                      </AlertTitle>
+                      <AlertDescription className="text-amber-800 text-xs sm:text-sm leading-relaxed">
+                        Data seluruh tim tetap ditampilkan sementara, namun pembaruan status, detail
+                        prodi lengkap, dan anggota 3–4 memerlukan baris header{' '}
+                        <code className="font-mono font-semibold">id, namaKetua, ...</code>{' '}
+                        dikembalikan ke Baris 1 pada tab <code className="font-mono">Submissions</code>{' '}
+                        di Google Sheets.
+                      </AlertDescription>
+                    </Alert>
+                  )}
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     <div className="bg-card border border-border rounded-lg p-4">
