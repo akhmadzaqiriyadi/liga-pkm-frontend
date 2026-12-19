@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { RegistrationPayloadSchema } from '@/src/schemas/registrationSchema';
 import { buildAppsScriptUrl, getBackendBaseUrl, parseUpstreamJson } from '@/lib/backendApi';
 import {
-  isRegistrationClosed,
-  REGISTRATION_CLOSED_MESSAGE,
+  getRegistrationScheduleState,
 } from '@/lib/registrationSchedule';
 
 export const maxDuration = 30;
@@ -17,12 +16,13 @@ interface RegisterUpstreamResponse {
 
 export async function POST(request: NextRequest) {
   try {
-    if (isRegistrationClosed()) {
+    const schedule = getRegistrationScheduleState();
+    if (schedule.isClosed) {
       return NextResponse.json(
         {
           success: false,
           error_code: 'REGISTRATION_CLOSED',
-          message: REGISTRATION_CLOSED_MESSAGE,
+          message: schedule.closedMessage,
         },
         { status: 403 }
       );

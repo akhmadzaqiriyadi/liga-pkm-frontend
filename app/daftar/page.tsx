@@ -44,12 +44,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/BrandLogo';
 import { WHATSAPP_GROUP_URL } from '@/components/WhatsAppGroupCard';
 import { useRegistrationSchedule } from '@/hooks/useRegistrationSchedule';
-import {
-  formatCountdown,
-  isRegistrationClosed,
-  REGISTRATION_CLOSED_MESSAGE,
-  REGISTRATION_UPCOMING_CLOSURE_MESSAGE,
-} from '@/lib/registrationSchedule';
+import { formatCountdown } from '@/lib/registrationSchedule';
 
 function RequiredMark() {
   return <span className="text-red-500 font-semibold ml-0.5">*</span>;
@@ -218,8 +213,8 @@ export default function DaftarPage() {
     setError('');
     setFieldErrors({});
 
-    if (isRegistrationClosed()) {
-      setError(REGISTRATION_CLOSED_MESSAGE);
+    if (schedule.isClosed) {
+      setError(schedule.closedMessage);
       return;
     }
 
@@ -349,38 +344,42 @@ export default function DaftarPage() {
                   Pendaftaran Liga PKM UTY 2026 Sedang Ditutup Sementara
                 </h1>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {REGISTRATION_CLOSED_MESSAGE}
+                  {schedule.closedMessage}
                 </p>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-3 rounded-lg border border-border bg-secondary/40 p-4 text-sm">
-                <div>
-                  <p className="text-xs text-muted-foreground">Mulai Ditutup</p>
-                  <p className="font-semibold text-foreground mt-0.5">
-                    19 Desember 2026 · 00.00 WIB
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Dibuka Kembali</p>
-                  <p className="font-semibold text-emerald-700 mt-0.5">
-                    20 Desember 2026 · 00.00 WIB
-                  </p>
-                </div>
-              </div>
+              {schedule.forceMode !== 'force_closed' && (
+                <>
+                  <div className="grid sm:grid-cols-2 gap-3 rounded-lg border border-border bg-secondary/40 p-4 text-sm">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Mulai Ditutup</p>
+                      <p className="font-semibold text-foreground mt-0.5">
+                        {schedule.closeStartCompactWib}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Dibuka Kembali</p>
+                      <p className="font-semibold text-emerald-700 mt-0.5">
+                        {schedule.reopenAtCompactWib}
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-medium text-amber-900">
-                    Waktu saat ini: <span className="font-mono">{schedule.currentWibFormatted}</span>
-                  </p>
-                  <p className="text-xs text-amber-800 mt-0.5">
-                    Formulir akan otomatis terbuka kembali dalam:
-                  </p>
-                </div>
-                <span className="font-mono text-xl font-bold text-amber-900 tabular-nums shrink-0">
-                  {formatCountdown(schedule.remainingToReopenMs)}
-                </span>
-              </div>
+                  <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-medium text-amber-900">
+                        Waktu saat ini: <span className="font-mono">{schedule.currentWibFormatted}</span>
+                      </p>
+                      <p className="text-xs text-amber-800 mt-0.5">
+                        Formulir akan otomatis terbuka kembali dalam:
+                      </p>
+                    </div>
+                    <span className="font-mono text-xl font-bold text-amber-900 tabular-nums shrink-0">
+                      {formatCountdown(schedule.remainingToReopenMs)}
+                    </span>
+                  </div>
+                </>
+              )}
 
               {registeredId && (
                 <div className="rounded-lg border border-primary/25 bg-accent/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -467,7 +466,7 @@ export default function DaftarPage() {
                 Pemberitahuan Jadwal Penutupan Sementara (WIB)
               </AlertTitle>
               <AlertDescription className="text-amber-800 text-xs sm:text-sm">
-                {REGISTRATION_UPCOMING_CLOSURE_MESSAGE}
+                {schedule.upcomingClosureMessage}
               </AlertDescription>
             </Alert>
           )}

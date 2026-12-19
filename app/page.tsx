@@ -147,7 +147,8 @@ const ROADMAP_ITEMS = [
 
 export default function LandingPage() {
   const queryClient = useQueryClient();
-  const { isClosed } = useRegistrationSchedule();
+  const schedule = useRegistrationSchedule();
+  const { isClosed } = schedule;
 
   useEffect(() => {
     queryClient.prefetchQuery({
@@ -219,7 +220,7 @@ export default function LandingPage() {
 
               {isClosed && (
                 <p className="text-xs sm:text-sm font-medium text-amber-200 bg-amber-950/60 border border-amber-400/30 px-4 py-1.5 rounded-full backdrop-blur-xs">
-                  Pendaftaran ditutup sementara mulai 19 Des 2026 00.00 WIB dan dibuka kembali 20 Des 2026 00.00 WIB.
+                  {schedule.closedMessage}
                 </p>
               )}
 
