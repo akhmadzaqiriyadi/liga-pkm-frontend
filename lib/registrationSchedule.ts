@@ -81,10 +81,17 @@ export function getEnvLockdownConfig(): LockdownConfig {
     (typeof process !== 'undefined' ? process.env.LOCKDOWN_FORCE : undefined) ||
     process.env.NEXT_PUBLIC_LOCKDOWN_FORCE;
 
+  const hasCustomWindow = Boolean(startRaw?.trim() || endRaw?.trim());
+  const forceMode = forceRaw?.trim()
+    ? parseForceMode(forceRaw)
+    : hasCustomWindow
+      ? 'auto'
+      : 'force_open';
+
   return {
     closeStartMs: parseWibDateTime(startRaw, DEFAULT_LOCKDOWN_START_WIB),
     reopenAtMs: parseWibDateTime(endRaw, DEFAULT_LOCKDOWN_END_WIB),
-    forceMode: parseForceMode(forceRaw),
+    forceMode,
   };
 }
 
